@@ -10,6 +10,7 @@ import { Rng } from './rng.js';
 import { gegnerKarte } from './generator.js';
 import { staerke, plaetzeBelegt, plaetzeBringt } from './rules.js';
 import { palette } from './monsterart.js';
+import { istEnglisch } from './i18n.js';
 
 const K = CONFIG.kampagne;
 const KERN = CONFIG.kern;
@@ -31,8 +32,19 @@ const KERN_ADJ = ['Ewig', 'Jenseitig'];
 const TIEF_ADJ = ['Abgründig', 'Urzeitlich'];
 const ENDUNG = { f: 'e', m: 'er', n: 'es', p: 'e' };
 const ortVon = (w) => ORTE[(w - 1) % ORTE.length];
+// Englische Weltnamen [Nutzer, 28.11.2026]: Eigenschaft + Ort
+const ADJ_EN = ['Glowing', 'Molten', 'Sooty', 'Stony', 'Crystalline', 'Salty', 'Flooding', 'Rampant', 'Wild', 'Lively', 'Colourful', 'Brooding', 'Orderly', 'Heavy', 'Crackling', 'Radiant',
+  'Frozen', 'Sunken', 'Digital', 'Empty', 'Misty', 'Irradiated', 'Iron', 'Ticking', 'Artificial', 'Fabled', 'Corrosive', 'Atomic', 'Uncertain', 'Entangled', 'Timeless', 'Gloomy'];
+const KERN_ADJ_EN = ['Eternal', 'Otherworldly'];
+const TIEF_ADJ_EN = ['Abyssal', 'Primeval'];
+const ORTE_EN = { ebene: 'Plain', wald: 'Forest', kueste: 'Coast', hoehlen: 'Caves', gipfel: 'Peaks', ruinen: 'Ruins', zitadelle: 'Citadel', herz: 'Heart' };
 export function weltName(d, w) {
   const o = ortVon(w);
+  if (istEnglisch()) {
+    const i = Math.floor((w - 1) / ORTE.length);
+    const adj = d === KERN_DIM ? KERN_ADJ_EN[i] : d === TIEF_DIM ? TIEF_ADJ_EN[i] : ADJ_EN[d];
+    return `${adj} ${ORTE_EN[o.key]}`;
+  }
   const adj = d === KERN_DIM ? KERN_ADJ[Math.floor((w - 1) / ORTE.length)] : d === TIEF_DIM ? TIEF_ADJ[Math.floor((w - 1) / ORTE.length)] : ADJ[d];
   return `${adj}${ENDUNG[o.g]} ${o.name}`;
 }

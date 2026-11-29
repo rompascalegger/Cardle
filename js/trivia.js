@@ -2,6 +2,7 @@
 // Aus Element, Bauplan, Erkennungsmerkmal, Rolle und Entwicklungsstufe zusammengesetzt, fest je Art (Seed = Art-ID).
 import { ARTEN } from './species.js';
 import { seeded } from './rng.js';
+import { istEnglisch, locale } from './i18n.js';
 
 // Lebensraum je Element (zwei Varianten)
 const LEBENSRAUM = [
@@ -98,17 +99,74 @@ const FORM = ['Das Jungtier', 'Das junge Tier', 'Ein ausgewachsenes Exemplar', '
 const MASS = { blob: [0.6, 30], zweibeiner: [1.2, 45], vierbeiner: [1.0, 80], schlange: [3.5, 60], schweber: [1.1, 8], flieger: [0.9, 18], humanoid: [1.6, 70], insekt: [0.5, 6], fisch: [1.0, 25], krabbe: [0.8, 40], pilz: [0.7, 12], oktopus: [1.3, 35], vogel: [1.1, 14], schnecke: [0.6, 20], zweikopf: [1.4, 90], golem: [2.2, 400], raupe: [1.5, 15], igel: [0.6, 22], langhals: [2.6, 300], qualle: [0.9, 3] };
 const FORM_MASS = [0.4, 0.7, 1, 1.6];
 
-const zahl = (n, nach = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: nach });
+
+// ---------- Englisch [Nutzer, 28.11.2026] ----------
+const LEBENSRAUM_EN = [
+  ['in cooled volcanic vents', 'among the embers of old campfires'], ['on the banks of slow lava rivers', 'in caves whose walls still glow'],
+  ['deep in abandoned coal seams', 'in sooty chimneys of old factories'], ['in the cracks of ancient cliffs', 'under stone bridges nobody uses any more'],
+  ['in geodes that only crack open at full moon', 'between singing crystal pillars'], ['on the edges of dried-up salt lakes', 'in salt mines where every sound echoes'],
+  ['in clear mountain lakes', 'among the roots of flooded forests'], ['in greenhouses nobody waters any more', 'under the canopy of ancient forests'],
+  ['in dense undergrowth', 'in burrows it digs itself'], ['in forgotten workshops', 'in villages whose people think it is a neighbour'],
+  ['in studios where the paint never dries', 'between the pages of unfinished sketchbooks'], ['in quiet libraries', 'on mountain tops where one can think about everything'],
+  ['in blackboards full of formulas', 'in perfectly square caves'], ['in craters where stones float', 'where going uphill is easier than going downhill'],
+  ['in power substations', 'in thunderclouds above the sea'], ['in lighthouses', 'at the edge of rainbows'],
+  ['in glacier crevasses', 'under the ice of frozen lakes'], ['in the deep sea under enormous pressure', 'in the chambers of old steam boilers'],
+  ['in abandoned servers', 'between the pixels of old screens'], ['between the stars', 'in the silence behind the moon'],
+  ['in fog banks', 'in the gusts above high cliffs'], ['in restricted zones', 'in labs whose lamps never go out'],
+  ['in scrapyards', 'in the forges of old masters'], ['in clockworks', 'between the gears of idle machines'],
+  ['in toy boxes', 'on islands of washed-up plastic'], ['in legends only grandparents know', 'on peaks above the clouds'],
+  ['in bubbling swamps', 'in lab flasks without a label'], ['inside particle accelerators', 'between the orbits of circling electrons'],
+  ['in several places at once', 'wherever nobody is looking'], ['at the edge of an event horizon', 'where light can no longer escape'],
+  ['in stopped clocks', 'in moments that feel like eternities'], ['on moonless nights', 'in shadows longer than whatever casts them'],
+];
+const BAUPLAN_EN = {
+  blob: ['It can flatten itself enough to slip under any door.', 'When it is happy, it keeps wobbling for a whole minute.'],
+  zweibeiner: ['It walks on two legs but likes to trip over its own tail.', 'It stands guard upright for hours without blinking.'],
+  vierbeiner: ['On four legs it is faster than you would think.', 'It marks its territory with carefully stacked stones.'],
+  schlange: ['It curls up into a perfect spiral to sleep.', 'It can slither through gaps half as wide as itself.'],
+  schweber: ['It never touches the ground, not even while sleeping.', 'It floats silently; only a soft hum gives it away.'],
+  flieger: ['It flies in wide circles before landing.', 'Its wings beat so fast you can barely see them.'],
+  humanoid: ['It imitates gestures it has seen people make.', 'It likes to wear things it has found as jewellery.'],
+  insekt: ['It crawls up walls in swarms at night.', 'With its antennae it senses tremors from far away.'],
+  fisch: ['It swims through the air as if it were water.', 'It sleeps with open eyes and still dreams.'],
+  krabbe: ['It prefers walking sideways to walking straight.', 'With its claws it cracks even the hardest nuts.'],
+  pilz: ['Where it sits for long, small mushrooms grow back.', 'When it rains, it opens its cap like an umbrella.'],
+  oktopus: ['Each of its tentacles has a mind of its own, some say.', 'It can open any jar, even from the inside.'],
+  vogel: ['It sings a melody no instrument can play.', 'It builds its nest from things that belong to others.'],
+  schnecke: ['It always carries its house and never invites anyone in.', 'It is slow, but it always arrives.'],
+  zweikopf: ['Its two heads rarely agree.', 'One head always sleeps while the other keeps watch.'],
+  golem: ['It was not born but built, and it is proud of it.', 'It only moves when it really has to.'],
+  raupe: ['It counts its legs every morning and never gets the same number.', 'It dreams of flying one day.'],
+  igel: ['When threatened, it curls up into a spiky ball.', 'Its quills grow back as soon as it loses one.'],
+  langhals: ['With its long neck it looks over any wall.', 'It only eats the topmost leaves; the others are too ordinary.'],
+  qualle: ['It glows faintly when it is thinking.', 'Its tentacles are longer than it knows.'],
+};
+const MERKMAL_EN = {
+  riesenhorn: 'Its horn grows all its life and is never the same length as its kin\u2019s.', geweih: 'It sheds its antlers every winter and grows bigger ones in spring.',
+  maehne: 'Its mane stands up when it lies.', segel: 'It warms itself in the morning sun with its back sail.', platten: 'The plates on its back rattle when it is nervous.',
+  panzer: 'Its shell is so hard that hailstones shatter on it.', kiefer: 'Its jaw snaps shut with a click you can hear from afar.', stosszaehne: 'It polishes its tusks carefully every evening.',
+  halskrause: 'It only spreads its frill when it wants to impress.', drittesauge: 'With its third eye it supposedly sees what is about to happen.', schweif: 'Its long plume tail serves as its compass.',
+  tentakelbart: 'It tastes the air with its tentacle beard.', fluegelchen: 'Its tiny wings cannot carry it, but it tries every day anyway.', kristallkamm: 'Its crystal crest sings softly when the wind blows over it.',
+};
+const ROLLE_EN = {
+  angreifer: 'It would rather attack than wait for long.', tank: 'It stands protectively in front of the weak.', wildling: 'Nobody has ever been able to tame it.', riese: 'When it sneezes, the windows rattle.',
+  sonderling: 'Even its own kind does not quite understand it.', wirbler: 'It spins so fast it never gets dizzy.', koloss: 'It needs a lot of space but gives a lot of support.',
+  heiler: 'Wounds close faster when it is nearby.', kommandant: 'Other monsters follow it without knowing why.',
+};
+const FORM_EN = ['The hatchling', 'The young one', 'A fully grown specimen', 'The legendary specimen'];
+
+const zahl = (n, nach = 1) => n.toLocaleString(locale(), { maximumFractionDigits: nach });
 
 function erzeuge(a, versuch) {
   const r = seeded('trivia-' + a.kunstSeed);
-  const ort = LEBENSRAUM[a.el][(Math.floor(r.next() * 2) + Math.floor(versuch / 3)) % 2];
-  const s1 = `${FORM[a.form] || 'Es'} lebt ${ort}.`;
-  const bp = BAUPLAN[a.bauplan] || BAUPLAN.blob;
-  const kandidaten = [bp[Math.floor(r.next() * bp.length)], MERKMAL[a.merkmal], ROLLE[a.rolle]].filter(Boolean);
+  const en = istEnglisch();
+  const ort = (en ? LEBENSRAUM_EN : LEBENSRAUM)[a.el][(Math.floor(r.next() * 2) + Math.floor(versuch / 3)) % 2];
+  const s1 = en ? `${FORM_EN[a.form] || 'It'} lives ${ort}.` : `${FORM[a.form] || 'Es'} lebt ${ort}.`;
+  const bp = (en ? BAUPLAN_EN : BAUPLAN)[a.bauplan] || (en ? BAUPLAN_EN : BAUPLAN).blob;
+  const kandidaten = [bp[Math.floor(r.next() * bp.length)], (en ? MERKMAL_EN : MERKMAL)[a.merkmal], (en ? ROLLE_EN : ROLLE)[a.rolle]].filter(Boolean);
   // Abwechslung: je Art eine andere Mischung aus Bauplan, Merkmal und Rolle; bei Dopplung die nächste
   const s2 = kandidaten[(a.id + versuch) % kandidaten.length];
-  const silber = a.silber ? ' Silberne Exemplare sind so selten, dass viele sie für ein Gerücht halten.' : '';
+  const silber = a.silber ? (en ? ' Silver specimens are so rare that many think they are a rumour.' : ' Silberne Exemplare sind so selten, dass viele sie für ein Gerücht halten.') : '';
   const [g, m] = MASS[a.bauplan] || [1, 40];
   const f = FORM_MASS[a.form] ?? 1;
   const streu = 0.8 + r.next() * 0.4;

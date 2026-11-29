@@ -17,6 +17,7 @@ import { ladeSprites } from './sprites.js';
 import { galerieScreen } from './ui/galerie.js';
 import { loginTruhePruefen, loginTruheZeigen, goldChip, extrasMelden, offeneMeldungen } from './ui/extras.js';
 import { loginStand } from './extras.js';
+import { sprache, spracheSetzen, i18nStarten } from './i18n.js';
 
 const SCREENS = {
   packs: { titel: 'Packs', f: packsScreen },
@@ -64,7 +65,10 @@ function kopfleiste() {
   ton.addEventListener('click', () => { S.d.einst.stumm = !S.d.einst.stumm; einstellen(S.d.einst.lautstaerke, S.d.einst.stumm); zeichne(); speichern(); });
   // Mehr Dopamin [Nutzer, 26.11.2026]: Goldene Stunde und tägliche Truhe in der Kopfleiste
   const truhe = h('button', { class: 'chip knopf truhe-chip', 'data-tip': 'Tägliche Truhe', onclick: () => loginTruheZeigen() });
-  status.append(goldChip(), truhe, muenzen, packs, staub, ton, hilfeBtn, zahnrad);
+  // Sprache DE/EN [Nutzer, 28.11.2026]: Knopf zeigt die andere Sprache, Wechsel lädt neu
+  const andere = sprache() === 'de' ? 'en' : 'de';
+  const spracheBtn = h('button', { class: 'werkzeug sprache-btn', 'data-kein-uebersetzen': '', 'aria-label': 'Language / Sprache', title: andere === 'en' ? 'English' : 'Deutsch', text: andere.toUpperCase(), onclick: () => spracheSetzen(andere) });
+  status.append(goldChip(), truhe, muenzen, packs, staub, ton, spracheBtn, hilfeBtn, zahnrad);
   const zeichne = () => {
     muenzen.innerHTML = `${ICON.muenze}<b>${fmt(S.d.muenzen)}</b>`;
     packs.innerHTML = `${ICON.pack}<b>${fmt(S.d.packs)}</b>`;
@@ -90,6 +94,7 @@ async function start() {
   document.querySelector('.logo-text').textContent = CONFIG.spielname.toUpperCase();
   initTexturen();
   initTooltip();
+  await i18nStarten();
   await Promise.all([laden(), ladeSprites()]);
   setzeBewegung(S.d.einst.bewegung);
   einstellen(S.d.einst.lautstaerke, S.d.einst.stumm);

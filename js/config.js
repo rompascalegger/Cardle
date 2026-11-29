@@ -9,7 +9,7 @@
 // Alles, was Balancing ist, steht hier. Der übrige Code liest nur diese Werte.
 
 // Versionskennung, oben in der Hilfe angezeigt. Bei jedem Release hochzählen (Datum + Buchstabe für mehrere am Tag).
-export const VERSION = { kennung: '2026.11.26a', stand: '26.11.2026', notiz: 'Glücksrad, Login-Truhe, Quests, Goldene Stunde, Element-Sets, kritische Treffer und Kombos' };
+export const VERSION = { kennung: '2026.11.29a', stand: '29.11.2026', notiz: 'Englische Version mit Sprachknopf (DE/EN)' };
 
 export const CONFIG = {
   spielname: 'Cardle', // [OFFEN] Platzhalter, Arbeitsname (Manifest 1.2)

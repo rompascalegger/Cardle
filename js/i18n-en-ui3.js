@@ -1,6 +1,7 @@
 // Englische Oberflächentexte, Teil 3: Kampagne, Kampf, Packs, Album, Team [Nutzer, 28.11.2026]
 export const EN_UI3 = {
   Ultrarasend: 'Ultra-furious', '{0} Packs und {1} Sonderpack{2} geöffnet': '{0} packs and {1} special pack{2} opened', '{0} Sonderpack{1} geöffnet': '{0} special pack{1} opened',
+  'Hinweise stapeln sich klein übereinander': 'Notices now stack compactly on top of each other',
   'Manuell öffnen, alle Packs auf einmal öffnen, dezente Set-Meldung': 'Manual opening ×2, open all packs at once, subtle set notice',
   'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung': 'Manual opening ×2, open all packs at once, subtle set notice',
   'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung, Auto-Öffnen günstiger und Ultrarasend': 'Manual opening ×2, open all packs at once, subtle set notice, cheaper auto-open and Ultra-furious',

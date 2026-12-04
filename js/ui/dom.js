@@ -40,12 +40,38 @@ export const ICON = {
 };
 
 let toastRoot = null;
+// Hinweise stapeln sich leicht versetzt übereinander (neuester vorne, höchstens 3 sichtbar);
+// derselbe Text mehrmals hintereinander wird zu einem Hinweis mit Zähler zusammengefasst
+const TOAST_MAX = 3;
+function toastsOrdnen() {
+  const aktiv = [...toastRoot.children].filter((t) => !t.dataset.weg).reverse();
+  aktiv.forEach((t, i) => { if (i >= TOAST_MAX) toastWeg(t); else t.style.setProperty('--i', i); });
+}
+function toastWeg(t) {
+  if (t.dataset.weg) return;
+  t.dataset.weg = '1';
+  clearTimeout(t._timer);
+  t.classList.remove('an');
+  setTimeout(() => t.remove(), 400);
+}
 export function toast(text, art = 'info', dauer = 2600) {
   if (!toastRoot) toastRoot = document.getElementById('toast-root');
+  const letzter = [...toastRoot.children].reverse().find((t) => !t.dataset.weg);
+  if (letzter && letzter._text === text) {
+    letzter._zahl = (letzter._zahl || 1) + 1;
+    let z = letzter.querySelector('.toast-zahl');
+    if (!z) { z = h('span', { class: 'toast-zahl' }); letzter.append(z); }
+    z.textContent = '×' + letzter._zahl;
+    clearTimeout(letzter._timer);
+    letzter._timer = setTimeout(() => { toastWeg(letzter); toastsOrdnen(); }, dauer);
+    return;
+  }
   const t = h('div', { class: 'toast ' + art, html: text });
+  t._text = text;
   toastRoot.append(t);
+  toastsOrdnen();
   requestAnimationFrame(() => t.classList.add('an'));
-  setTimeout(() => { t.classList.remove('an'); setTimeout(() => t.remove(), 400); }, dauer);
+  t._timer = setTimeout(() => { toastWeg(t); toastsOrdnen(); }, dauer);
 }
 
 export function modal({ titel, inhalt, knoepfe = [], klasse = '', schliessbar = true, onClose }) {

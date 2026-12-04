@@ -9,7 +9,7 @@
 // Alles, was Balancing ist, steht hier. Der übrige Code liest nur diese Werte.
 
 // Versionskennung, oben in der Hilfe angezeigt. Bei jedem Release hochzählen (Datum + Buchstabe für mehrere am Tag).
-export const VERSION = { kennung: '2026.12.04a', stand: '04.12.2026', notiz: 'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung, Auto-Öffnen günstiger und Ultrarasend' };
+export const VERSION = { kennung: '2026.12.04b', stand: '04.12.2026', notiz: 'Hinweise stapeln sich klein übereinander' };
 
 export const CONFIG = {
   spielname: 'Cardle', // [OFFEN] Platzhalter, Arbeitsname (Manifest 1.2)

@@ -1,5 +1,8 @@
 // Englische Oberflächentexte, Teil 3: Kampagne, Kampf, Packs, Album, Team [Nutzer, 28.11.2026]
 export const EN_UI3 = {
+  'Holo-Karten behalten': 'Keep holo cards', 'Karten mit Looks miternten (gibt Look-Staub)': 'Also harvest cards with looks (gives look dust)',
+  'Doppelte ernten gibt auch Look-Staub': 'Harvesting duplicates also gives look dust',
+  'Geerntet: +{0} Kampfstaub, +{1} Glücksstaub, {2}': 'Harvested: +{0} battle dust, +{1} luck dust, {2}', '{0} Karten geerntet: +{1} Kampfstaub, +{2} Glücksstaub, {3}': '{0} cards harvested: +{1} battle dust, +{2} luck dust, {3}',
   Ultrarasend: 'Ultra-furious', '{0} Packs und {1} Sonderpack{2} geöffnet': '{0} packs and {1} special pack{2} opened', '{0} Sonderpack{1} geöffnet': '{0} special pack{1} opened',
   'Hinweise stapeln sich klein übereinander': 'Notices now stack compactly on top of each other',
   'Manuell öffnen, alle Packs auf einmal öffnen, dezente Set-Meldung': 'Manual opening ×2, open all packs at once, subtle set notice',

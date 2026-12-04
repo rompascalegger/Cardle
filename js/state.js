@@ -473,6 +473,8 @@ export function ernteErtrag(i) {
   return { kampfstaub: menge, gluecksstaub: menge, looks };
 }
 export const ertragText = (e) => `+${e.kampfstaub.toLocaleString('de-DE')} Kampfstaub, +${e.gluecksstaub.toLocaleString('de-DE')} Glücksstaub${e.looks.length ? `, ${e.looks.map((l) => `+${l.menge} ${l.name}`).join(', ')}` : ''}`;
+// Kurztext für den Look-Staub eines Ernte-Ergebnisses („, +5 Spiegelstaub, +2 Glitchpulver“)
+export const lookStaubText = (lookStaub) => Object.entries(lookStaub || {}).map(([k, m]) => `, +${m.toLocaleString('de-DE')} ${LOOKS.find((l) => l.key === k)?.staub || k}`).join('');
 export function ernten(indizes) {
   const weg = new Set(indizes.filter((i) => !S.d.team.includes(i)));
   if (!weg.size) return null;
@@ -489,7 +491,8 @@ export function ernten(indizes) {
 }
 
 // Doppelte, schwache Karten finden: je Monster und Ausführung bleiben die stärksten `behalten` Karten.
-export function doppelteFinden({ behalten = 1, bisKlasse = 1, nurNormal = true, ohneEffekte = true } = {}) {
+// looksErlaubt (Ernten): nurNormal schließt dann nur Holo aus, Looks steuert looksErlaubt; beim Ernten geben Looks Look-Staub
+export function doppelteFinden({ behalten = 1, bisKlasse = 1, nurNormal = true, ohneEffekte = true, looksErlaubt = null } = {}) {
   const team = new Set([...S.d.team, ...S.d.favoriten]);
   const out = [];
   for (const st of S.stapel.values()) {
@@ -504,7 +507,8 @@ export function doppelteFinden({ behalten = 1, bisKlasse = 1, nurNormal = true, 
       liste.sort((a, b) => b.w - a.w);
       for (const x of liste.slice(behalten)) {
         if (team.has(x.i) || x.c.kl > bisKlasse) continue;
-        if (nurNormal && kartenSeltenheit(x.c) > 1) continue;
+        if (looksErlaubt == null) { if (nurNormal && kartenSeltenheit(x.c) > 1) continue; }
+        else if ((nurNormal && x.c.holo !== 'keins') || (!looksErlaubt && x.c.looks)) continue;
         if (ohneEffekte && x.c.fx.length) continue;
         out.push(x.i);
       }

@@ -1,7 +1,7 @@
 // Album: Stapel je Monster oder alle Einzelkarten, mit Filtern und Sortierung für jede Eigenschaft.
 // Ausführungen (Holo × Looks) [FEST 11], Looks ab- und auftragen mit Staub, doppelte schwache Karten verkaufen.
 import { CONFIG, KLASSEN, LOOKS, HOLO_NAMEN, HOLO_STUFEN } from '../config.js';
-import { S, karte, lookAbtragen, lookAuftragen, verkaufen, doppelteFinden, wertVon, favoritUmschalten, speichernBald, spitzname, spitznameSetzen, SPITZNAME_MAX, tagVon, tagSetzen, verstaerken, verstaerkenKosten, neuWuerfeln, rerollKosten, ernten, ernteErtrag, ertragText } from '../state.js';
+import { S, karte, lookAbtragen, lookAuftragen, verkaufen, doppelteFinden, wertVon, favoritUmschalten, speichernBald, spitzname, spitznameSetzen, SPITZNAME_MAX, tagVon, tagSetzen, verstaerken, verstaerkenKosten, neuWuerfeln, rerollKosten, ernten, ernteErtrag, ertragText, lookStaubText } from '../state.js';
 import { karteElement, stufenFarbe, stufenName, esc } from '../cardview.js';
 import { ELEMENTE, glyphSVG, farbe } from '../elements.js';
 import { ATTRIBUTE } from '../attributes.js';
@@ -179,7 +179,7 @@ export function verbessernBox(i, geaendert, weg) {
     attrWahl.addEventListener('change', () => { VB.attr = attrWahl.value; });
     const ernteKnopf = h('button', { class: 'btn klein gefahr', disabled: imTeam, text: imTeam ? 'Im Team, nicht erntbar' : `🌾 Ernten: ${ertragText(ernteErtrag(i))}` });
     ernteKnopf.addEventListener('click', () => {
-      sicherErnten([i], () => { const r = ernten([i]); if (!r) return; Sound.muenze(); toast(`Geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub`); weg && weg(); });
+      sicherErnten([i], () => { const r = ernten([i]); if (!r) return; Sound.muenze(); toast(`Geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub${lookStaubText(r.lookStaub)}`); weg && weg(); });
     });
     box.replaceChildren(
       h('h4', { html: `Verbessern <small class="leise">⚔ ${fmt(S.d.kampfstaub || 0)} Kampfstaub · 🎲 ${fmt(S.d.gluecksstaub || 0)} Glücksstaub</small>` }),
@@ -596,7 +596,7 @@ export function ernteDialog(i, nachher) {
       h('p', { html: `Du bekommst <b>${esc(ertragText(ernteErtrag(i)))}</b>. Die Karte wird dabei zerstört.` }),
       h('p', { class: 'leise', text: 'Menge: je Klassennummer × Stärke Kampfstaub und Glücksstaub, dazu Look-Staub für jeden Look der Karte.' })),
     knoepfe: [{ text: 'Abbrechen' }, { text: '🌾 Ernten', klasse: 'gefahr', aktion: () => {
-      sicherErnten([i], () => { const r = ernten([i]); if (!r) return; Sound.muenze(); toast(`Geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub`); nachher && nachher(); });
+      sicherErnten([i], () => { const r = ernten([i]); if (!r) return; Sound.muenze(); toast(`Geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub${lookStaubText(r.lookStaub)}`); nachher && nachher(); });
     } }],
   });
 }
@@ -604,7 +604,8 @@ export function ernteDialog(i, nachher) {
 // Alle doppelten Karten ernten [Nutzer, 24.11.2026]: Bestätigung durch Eintippen von „Alle doppelten harvesten“
 const ERNTE_SATZ = 'Alle doppelten harvesten';
 function ernteDoppelteDialog(nachher) {
-  const o = { behalten: 1, bisKlasse: 1, nurNormal: true, ohneEffekte: true };
+  // [Nutzer, 04.12.2026] doppelte Karten mit Looks werden mitgeerntet und geben Look-Staub (je Ausführung bleibt eine erhalten)
+  const o = { behalten: 1, bisKlasse: 1, nurNormal: true, ohneEffekte: true, looksErlaubt: true };
   const vorschau = h('div', { class: 'verkauf-vorschau' });
   const eingabe = h('input', { type: 'text', class: 'sicher-eingabe', autocomplete: 'off', spellcheck: false, placeholder: ERNTE_SATZ });
   let treffer = [];
@@ -630,7 +631,8 @@ function ernteDoppelteDialog(nachher) {
     h('div', { class: 'verkauf-optionen' },
       zeile('Behalten je Ausführung', sel('behalten', [[1, '1 Karte'], [2, '2 Karten'], [3, '3 Karten'], [5, '5 Karten']])),
       zeile('Nur Klassen bis', sel('bisKlasse', KLASSEN.map((k, i) => [i, k.name]))),
-      zeile('Nur normale Karten (ohne Holo und Looks)', chk('nurNormal')),
+      zeile('Holo-Karten behalten', chk('nurNormal')),
+      zeile('Karten mit Looks miternten (gibt Look-Staub)', chk('looksErlaubt')),
       zeile('Karten mit Effekten behalten', chk('ohneEffekte'))),
     vorschau,
     h('p', { html: `Zum Bestätigen tippe <b>${ERNTE_SATZ}</b>:` }), eingabe);
@@ -641,7 +643,7 @@ function ernteDoppelteDialog(nachher) {
       const r = ernten(treffer.slice());
       if (!r) return;
       Sound.muenze();
-      toast(`${fmt(r.anzahl)} Karten geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub`);
+      toast(`${fmt(r.anzahl)} Karten geerntet: +${fmt(r.kampfstaub)} Kampfstaub, +${fmt(r.gluecksstaub)} Glücksstaub${lookStaubText(r.lookStaub)}`, 'info', 4000);
       nachher && nachher();
     } }],
   });

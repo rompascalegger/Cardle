@@ -26,6 +26,7 @@ export function hilfe() {
 <li><b>Würfe:</b> Neben der Karte laufen die Zufallszahlen für Klasse, Holo, Looks und Effekt sichtbar ab. Landet die Nadel in einer farbigen Zone, ist es ein Treffer. „knapp!“ heißt, der Wurf lag kurz davor.</li>
 <li>Tippe die aufgedeckte Karte an, um die Animation zu beschleunigen. „Alle aufdecken“ springt zur Übersicht.</li>
 <li>In der Übersicht öffnet ein Klick auf eine Karte die <b>große Ansicht</b> mit allen Werten und Chancen.</li></ul>
+<p><b>Manuell öffnen lohnt sich:</b> Einzeln mit Zeremonie geöffnete Packs haben alle seltenen Chancen ×${CONFIG.manuellBonus}. Beim Öffnen mehrerer Packs auf einmal und beim Auto-Öffnen gilt das nicht.</p>
 <p><b>Sonderpacks</b> (Glückspack, Elementpack) bekommst du für abgeschlossene Welten, Erfolge und hohe Daily Challenges.</p>`),
     abschnitt('Stärkeklassen', `<p>Die Klasse bestimmt den Bereich der Punktesumme (Stärke). Der Rahmen der Karte zeigt die Klasse.</p>
 <table class="hilfe-tab"><tr><th>Klasse</th><th>Stärke</th><th>Chance</th></tr>${KLASSEN.map((k) => `<tr><td><span class="kl-chip kl-${k.key}">${k.name}</span></td><td>${k.min}–${k.max}</td><td>${prozent(k.chance)}</td></tr>`).join('')}</table>

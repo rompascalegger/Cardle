@@ -35,7 +35,7 @@ export function autoScreen(root) {
   // [FEST] jedes automatisch geöffnete Pack kostet Münzen, schneller = teurer.
   // [OFFEN, Platzhalter] Aus dem Vorrat zahlt man nur die Tempo-Gebühr, sonst wird das Pack zum Packpreis mitgekauft.
   const preisVorrat = (i) => CONFIG.autoOeffnen.stufen[i].gebuehr;
-  const preis = (i) => CONFIG.wirtschaft.packPreis + preisVorrat(i);
+  const preis = (i) => (CONFIG.autoOeffnen.kaufPreis ?? CONFIG.wirtschaft.packPreis) + preisVorrat(i);
   const naechsteKosten = () => (st.vorrat && S.d.packs > 0 ? { k: preisVorrat(einst.autoTempo), vorrat: true } : { k: preis(einst.autoTempo), vorrat: false });
   const tempoBox = h('div', { class: 'tempo-wahl' });
   const zeichneTempo = () => {

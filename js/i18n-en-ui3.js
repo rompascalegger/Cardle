@@ -1,5 +1,14 @@
 // Englische Oberflächentexte, Teil 3: Kampagne, Kampf, Packs, Album, Team [Nutzer, 28.11.2026]
 export const EN_UI3 = {
+  Ultrarasend: 'Ultra-furious', '{0} Packs und {1} Sonderpack{2} geöffnet': '{0} packs and {1} special pack{2} opened', '{0} Sonderpack{1} geöffnet': '{0} special pack{1} opened',
+  'Manuell öffnen, alle Packs auf einmal öffnen, dezente Set-Meldung': 'Manual opening ×2, open all packs at once, subtle set notice',
+  'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung': 'Manual opening ×2, open all packs at once, subtle set notice',
+  'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung, Auto-Öffnen günstiger und Ultrarasend': 'Manual opening ×2, open all packs at once, subtle set notice, cheaper auto-open and Ultra-furious',
+  'Manuell öffnen lohnt sich:': 'Opening manually pays off:', 'Einzeln mit Zeremonie geöffnete Packs haben alle seltenen Chancen ×{0}. Beim Öffnen mehrerer Packs auf einmal und beim Auto-Öffnen gilt das nicht.': 'Packs opened one at a time with the ceremony have all rare chances ×{0}. This does not apply when opening several packs at once or with auto-open.',
+  '🧩 {0}-Set komplett': '🧩 {0} set complete', '{0} · +{1} Elementarkraft': '{0} · +{1} elemental power',
+  'Alle Elementpacks öffnen ({0})': 'Open all element packs ({0})', 'Alle Packs öffnen ({0})': 'Open all packs ({0})', '{0} Sonderpacks geöffnet': '{0} special packs opened',
+  '{0} Packs und {1} Sonderpacks geöffnet': '{0} packs and {1} special packs opened', 'Manuell geöffnet: alle seltenen Chancen ×{0}': 'Opened manually: all rare chances ×{0}',
+  'Manuell öffnen: Chancen ×{0}': 'Open manually: chances ×{0}',
   'Du beschwört {0} für {1}.': 'You summon {0} for {1}.', 'Du beschwört {0} kostenlos ({1}).': 'You summon {0} for free ({1}).',
   'Gegner beschwört {0} für {1}.': 'The enemy summons {0} for {1}.', 'Gegner beschwört {0} kostenlos ({1}).': 'The enemy summons {0} for free ({1}).',
   '{0} beschwört {1} für {2}.': '{0} summons {1} for {2}.', '{0} beschwört {1} kostenlos ({2}).': '{0} summons {1} for free ({2}).',

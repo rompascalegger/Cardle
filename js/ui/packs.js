@@ -46,7 +46,7 @@ export function packsScreen(root, nav) {
   const kauf10 = h('button', { class: 'btn', html: `10 Packs · ${ICON.muenze} ${CONFIG.wirtschaft.packPreis * 10}` });
   const sonderBox = h('div', { class: 'sonder-packs' });
   const mehrBox = h('div', { class: 'mehr-packs' });
-  buehne.append(h('div', { class: 'buehne-licht' }), schwebe, h('div', { class: 'pack-aktionen' }, btnOeffnen, mehrBox, sonderBox, vorrat, h('div', { class: 'kauf' }, kauf1, kauf10)));
+  buehne.append(h('div', { class: 'buehne-licht' }), schwebe, h('div', { class: 'pack-aktionen' }, btnOeffnen, h('div', { class: 'manuell-hinweis', text: `Manuell öffnen: Chancen ×${CONFIG.manuellBonus}` }), mehrBox, sonderBox, vorrat, h('div', { class: 'kauf' }, kauf1, kauf10)));
   const info = h('aside', { class: 'panel pack-info' });
   wrap.append(buehne, info);
   root.append(wrap);
@@ -58,11 +58,18 @@ export function packsScreen(root, nav) {
     // Sonderpacks gruppiert: Glückspacks und Elementpacks je Element
     const gruppen = new Map();
     S.d.sonderPacks.forEach((sp, i) => { const key = sp.typ === 'element' ? 'e' + sp.el : sp.typ; if (!gruppen.has(key)) gruppen.set(key, { sp, idx: [] }); gruppen.get(key).idx.push(i); });
-    sonderBox.replaceChildren(...[...gruppen.values()].map(({ sp, idx }) => h('button', {
+    // Elementpacks zusammen, danach „Alle Elementpacks öffnen“, am Schluss „Alle Packs öffnen“ [Nutzer, 04.12.2026]
+    const sortiert = [...gruppen.values()].sort((a, b) => (a.sp.typ === 'element') - (b.sp.typ === 'element'));
+    const elementZahl = S.d.sonderPacks.filter((sp) => sp.typ === 'element').length;
+    const gesamt = S.d.packs + S.d.sonderPacks.length;
+    const knoepfe = sortiert.map(({ sp, idx }) => h('button', {
       class: 'btn gluecks-btn' + (sp.typ === 'element' ? ' element-btn' : sp.typ === 'erfolg' ? ' erfolg-btn' : CONFIG.sonderPackTypen[sp.typ] ? ' endgame-btn' : ''), style: sp.typ === 'element' ? `--el:${farbe(sp.el)}` : CONFIG.sonderPackTypen[sp.typ] ? `--el:${CONFIG.sonderPackTypen[sp.typ].farbe}` : '',
       html: CONFIG.sonderPackTypen[sp.typ] ? `${CONFIG.sonderPackTypen[sp.typ].symbol} ${CONFIG.sonderPackTypen[sp.typ].name} öffnen (${idx.length}) · ×${CONFIG.sonderPackTypen[sp.typ].faktor}` : sp.typ === 'gluecks' ? `★ Glückspack öffnen (${idx.length})` : sp.typ === 'erfolg' ? `🏆 Erfolgspack öffnen (${idx.length})` : `${esc(ELEMENTE[sp.el].name)}-Elementpack öffnen (${idx.length})`,
       onclick: () => sonderOeffnen(idx[0]),
-    })));
+    }));
+    if (elementZahl > 1) knoepfe.push(h('button', { class: 'btn alle-btn', text: `Alle Elementpacks öffnen (${fmt(elementZahl)})`, onclick: async () => { await sammelOeffnen({ sonder: (sp) => sp.typ === 'element' }); aktualisiere(); } }));
+    if (gesamt > 1 && S.d.sonderPacks.length) knoepfe.push(h('button', { class: 'btn alle-btn alle-packs', text: `Alle Packs öffnen (${fmt(gesamt)})`, onclick: async () => { await sammelOeffnen({ normal: S.d.packs, sonder: () => true }); aktualisiere(); } }));
+    sonderBox.replaceChildren(...knoepfe);
     kauf1.disabled = S.d.muenzen < CONFIG.wirtschaft.packPreis;
     kauf10.disabled = S.d.muenzen < CONFIG.wirtschaft.packPreis * 10;
     info.innerHTML = infoHTML();
@@ -74,7 +81,7 @@ export function packsScreen(root, nav) {
     Sound.rascheln();
     const packEl = schwebe.firstElementChild;
     const artId = Number(packEl.dataset.art) || zufallsArt();
-    const pack = packOeffnen({ quelle: 'vorrat' });
+    const pack = packOeffnen({ quelle: 'vorrat', manuell: true });
     aenderung('pack'); speichernBald(300);
     await zeremonie(pack, { artId });
     schwebe.replaceChildren(packElement());
@@ -82,7 +89,7 @@ export function packsScreen(root, nav) {
   };
   btnOeffnen.addEventListener('click', oeffnen);
   const sonderOeffnen = async (index) => {
-    const pack = packOeffnen({ quelle: 'sonder', sonderIndex: index });
+    const pack = packOeffnen({ quelle: 'sonder', sonderIndex: index, manuell: true });
     if (!pack) return;
     aenderung('pack'); speichernBald(300);
     Sound.rascheln();
@@ -685,16 +692,27 @@ export function mengenOptionen(vorrat) {
 }
 
 // Mehrere Packs sofort öffnen und gesammelt zeigen: Statistik und die besten Funde
-export async function mehrerePacksOeffnen(anzahl) {
-  const n = Math.min(anzahl, S.d.packs);
-  if (n <= 0) return;
+export async function mehrerePacksOeffnen(anzahl) { return sammelOeffnen({ normal: anzahl }); }
+// Mehrere Packs auf einmal: normale Packs aus dem Vorrat und/oder Sonderpacks (Filter) [Nutzer, 04.12.2026]
+export async function sammelOeffnen({ normal = 0, sonder = null } = {}) {
+  const n = Math.min(normal, S.d.packs);
   const eintraege = [];
-  let effektPacks = 0;
+  let effektPacks = 0, sonderZahl = 0;
   for (let k = 0; k < n; k++) {
     const pack = packOeffnen({ quelle: 'vorrat' });
     if (pack.pityNachher === 0 && pack.pityVorher > 0) effektPacks++;
     eintraege.push(...pack.eintraege);
   }
+  if (sonder) {
+    for (let i = S.d.sonderPacks.length - 1; i >= 0; i--) {
+      if (!sonder(S.d.sonderPacks[i])) continue;
+      const pack = packOeffnen({ quelle: 'sonder', sonderIndex: i });
+      if (!pack) continue;
+      sonderZahl++;
+      eintraege.push(...pack.eintraege);
+    }
+  }
+  if (!eintraege.length) return;
   aenderung('pack'); speichernBald(300);
   Sound.rascheln();
   const beste = Math.max(...eintraege.map((e) => e.stufe));
@@ -716,7 +734,7 @@ export async function mehrerePacksOeffnen(anzahl) {
   if (beste >= 5) { Sound.jackpot(Math.min(5, beste - 3)); konfetti(60 + beste * 10, [stufenFarbe(beste), '#ffd447', '#fff']); } else Sound.stufe(beste);
   const weiter = S.d.packs > 0 ? mengenOptionen(S.d.packs) : [];
   modal({
-    titel: `${fmt(n)} Packs geöffnet`,
+    titel: sonderZahl ? (n ? `${fmt(n)} Packs und ${fmt(sonderZahl)} Sonderpack${sonderZahl === 1 ? '' : 's'} geöffnet` : `${fmt(sonderZahl)} Sonderpack${sonderZahl === 1 ? '' : 's'} geöffnet`) : `${fmt(n)} Packs geöffnet`,
     klasse: 'breit',
     inhalt: h('div', { class: 'sammel' },
       h('div', { class: 'sammel-stats', html: `<div><span>Karten</span><b>${fmt(eintraege.length)}</b></div><div><span>Neue Monster</span><b class="${neu ? 'gold' : ''}">${fmt(neu)}</b></div><div><span>Beste Karte</span><b style="color:${stufenFarbe(beste)}">${esc(stufenName(beste))}</b></div><div><span>Effektkarten</span><b class="${fx ? 'gold' : ''}">${fmt(fx)}</b></div><div><span>Holo</span><b>${fmt(holo)}</b></div><div><span>Mit Look</span><b>${fmt(looks)}</b></div>` }),
@@ -734,7 +752,7 @@ export async function mehrerePacksOeffnen(anzahl) {
 
 async function naechstesPack() {
   if (S.d.packs <= 0) return;
-  const pack = packOeffnen({ quelle: 'vorrat' });
+  const pack = packOeffnen({ quelle: 'vorrat', manuell: true });
   aenderung('pack'); speichernBald(300);
   Sound.rascheln();
   await zeremonie(pack, {});

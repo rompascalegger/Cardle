@@ -281,7 +281,8 @@ export async function zuruecksetzen() {
 
 // ---------- Packs ----------
 // Öffnet ein Pack: alle Würfe sofort, Pity und Sammlung sofort konsistent. [FEST 10.1]
-export function packOeffnen({ quelle = 'vorrat', sonderIndex = null } = {}) {
+// manuell: einzeln mit Zeremonie geöffnet → alle seltenen Chancen ×2 [Nutzer, 04.12.2026]
+export function packOeffnen({ quelle = 'vorrat', sonderIndex = null, manuell = false } = {}) {
   if (quelle === 'vorrat') {
     if (S.d.packs <= 0) return null;
     S.d.packs--;
@@ -295,6 +296,7 @@ export function packOeffnen({ quelle = 'vorrat', sonderIndex = null } = {}) {
   const ST = CONFIG.sonderPackTypen[sonder?.typ];
   // Goldene Stunde [Nutzer, 26.11.2026]: normale Packs mit erhöhten Chancen
   const optionen = !sonder ? { mult: goldeneStunde().mult } : ST ? { mult: ST.faktor, groesse: ST.karten } : sonder.typ === 'gluecks' ? { mult: G.faktor, groesse: G.karten } : sonder.typ === 'erfolg' ? { mult: EP.faktor, groesse: EP.karten } : { mult: E.faktor, groesse: E.karten, element: sonder.el };
+  if (manuell) optionen.mult = (optionen.mult || 1) * CONFIG.manuellBonus;
   const pack = oeffnePack(S.rng, S.d.pity, optionen);
   pack.sonder = sonder;
   pack.gluecks = sonder?.typ === 'gluecks';

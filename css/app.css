@@ -294,6 +294,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .auto-live { display: flex; flex-direction: column; gap: 16px; }
 .tempo-wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px; }
 .tempo { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rand); background: rgba(0, 0, 0, .2); cursor: pointer; }
+.tempo:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tempo b { font-family: var(--f-display); font-size: 1.05rem; }
 .tempo span, .tempo small { color: var(--leise); font-size: .82rem; } .tempo em { font-style: normal; font-weight: 800; }
 .tempo.an { border-color: var(--gold); background: rgba(255, 212, 71, .12); box-shadow: 0 0 0 1px var(--gold) inset; }
@@ -1087,3 +1088,7 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .login-tage { grid-template-columns: repeat(7, minmax(0, 1fr)); } .login-tag { min-width: 0; overflow-wrap: anywhere; } @media (max-width: 520px) { .login-tage { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* Sprachknopf [Nutzer, 28.11.2026] */
 .sprache-btn { font: 900 .78rem var(--f-ui); letter-spacing: .04em; min-width: 34px; }
+/* Alle Element-/Packs öffnen [Nutzer, 04.12.2026] */
+.alle-btn { border-color: #ffd447; background: linear-gradient(135deg, #3a2a08, #1a0f30); color: #ffe9a8; font-weight: 800; }
+.alle-btn.alle-packs { background: linear-gradient(135deg, #ff5fd2, #ffd447); color: #1a0f30; }
+.manuell-hinweis { font-size: .78rem; color: #ffd447; text-align: center; margin-top: 4px; }

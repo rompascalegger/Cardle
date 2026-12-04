@@ -9,7 +9,7 @@
 // Alles, was Balancing ist, steht hier. Der übrige Code liest nur diese Werte.
 
 // Versionskennung, oben in der Hilfe angezeigt. Bei jedem Release hochzählen (Datum + Buchstabe für mehrere am Tag).
-export const VERSION = { kennung: '2026.11.29a', stand: '29.11.2026', notiz: 'Englische Version mit Sprachknopf (DE/EN)' };
+export const VERSION = { kennung: '2026.12.04a', stand: '04.12.2026', notiz: 'Manuell öffnen ×2, alle Packs auf einmal öffnen, dezente Set-Meldung, Auto-Öffnen günstiger und Ultrarasend' };
 
 export const CONFIG = {
   spielname: 'Cardle', // [OFFEN] Platzhalter, Arbeitsname (Manifest 1.2)
@@ -150,12 +150,16 @@ export const CONFIG = {
   // [VORSCHLAG 11.3] Tempostufen des Auto-Öffnens. [FEST] jedes Pack kostet Münzen, schneller ist teurer.
   // gebuehr: Münzen je automatisch geöffnetem Pack. Ist der Vorrat leer, wird das Pack zusätzlich zum Packpreis gekauft.
   autoOeffnen: {
+    // [Nutzer, 04.12.2026] günstiger für alle Stufen (vorher 1/3/6/10) und neue Stufe Ultrarasend
     stufen: [
-      { name: 'Gemütlich', packsProSekunde: 1 / 3, gebuehr: 1 },
-      { name: 'Zügig', packsProSekunde: 1, gebuehr: 3 },
-      { name: 'Schnell', packsProSekunde: 5, gebuehr: 6 },
-      { name: 'Rasend', packsProSekunde: 20, gebuehr: 10 },
+      { name: 'Gemütlich', packsProSekunde: 1 / 3, gebuehr: 0 },
+      { name: 'Zügig', packsProSekunde: 1, gebuehr: 1 },
+      { name: 'Schnell', packsProSekunde: 5, gebuehr: 2 },
+      { name: 'Rasend', packsProSekunde: 20, gebuehr: 4 },
+      { name: 'Ultrarasend', packsProSekunde: 100, gebuehr: 6 },
     ],
+    // Ohne Vorrat kauft das Auto-Öffnen Packs zu diesem Preis (statt dem normalen Packpreis)
+    kaufPreis: 35,
   },
 
   // [VORSCHLAG 12.7] Kampagne. Version 4 [Nutzer, 21.11.2026]: Für jedes Element eine Dimension (32),
@@ -239,6 +243,8 @@ export const CONFIG = {
     leben: (n) => 10 + Math.floor(n / 25),
     kampfstaub: (n) => 50 + 5 * n,
   },
+  // Manuell (einzeln mit Zeremonie) geöffnete Packs: alle seltenen Chancen ×2 [Nutzer, 04.12.2026]
+  manuellBonus: 2,
   // ---------- Mehr Dopamin [Nutzer, 26.11.2026] ----------
   // Kritische Treffer: Chance je Treffer und Faktor (beide Seiten gleich, ändert die Balance kaum)
   krit: { chance: 0.1, faktor: 1.5 },
@@ -287,7 +293,7 @@ export const CONFIG = {
   // Goldene Stunde: zufällige Stunden mit erhöhten Chancen (Seed = Datum + Stunde, für alle gleich)
   goldeneStunde: { chance: 0.15, mult: 2 },
   // Element-Sets: alle Monster eines Elements gefunden → Belohnung und dauerhaft +1 Elementarkraft für dieses Element
-  elementSet: { bonusKraft: 1, lohn: { element: 3, gluecks: 1, muenzen: 10000 } },
+  elementSet: { bonusKraft: 1, lohn: { element: 2, gluecks: 1, muenzen: 2000 } }, // [Nutzer, 04.12.2026] weniger Münzen (vorher 10.000 und 3 Elementpacks)
 
   // Staub zum Verbessern [Nutzer, 24.11.2026]
   kampfstaub: {

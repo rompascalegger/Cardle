@@ -129,11 +129,12 @@ export function setsPanel() {
     h('p', { class: 'leise', text: `Finde alle ${setStand(0).gesamt} Monster eines Elements: Du bekommst ${lohnText(CONFIG.elementSet.lohn)} und deine Karten dieses Elements haben dauerhaft +${CONFIG.elementSet.bonusKraft} Elementarkraft im Kampf.` }),
     h('div', { class: 'set-raster' }, kacheln));
 }
+// Set komplett: dezenter Hinweis statt Fenster [Nutzer, 04.12.2026]
 export function setFeier(neu) {
   neu.forEach((el, i) => setTimeout(() => {
-    Sound.jackpot(8); konfetti(260, [farbe(el), '#ffd447', '#fff']);
-    modal({ titel: `🧩 ${esc(ELEMENTE[el].name)}-Set komplett!`, klasse: 'set-feier', inhalt: h('div', { html: `<div class="set-feier-glyph" style="--el:${farbe(el)}">${glyphSVG(el)}</div><p>Du hast alle Monster des Elements <b>${esc(ELEMENTE[el].name)}</b> gefunden!</p><p>Belohnung: <b>${esc(lohnText({ ...CONFIG.elementSet.lohn, el }))}</b></p><p>Dauerhaft: <b>+${CONFIG.elementSet.bonusKraft} Elementarkraft</b> für deine ${esc(ELEMENTE[el].name)}-Karten im Kampf.</p>` }) });
-  }, 400 + i * 1500));
+    Sound.stufe(3);
+    toast(`🧩 <b>${esc(ELEMENTE[el].name)}-Set komplett</b><br><small>${esc(lohnText({ ...CONFIG.elementSet.lohn, el }))} · +${CONFIG.elementSet.bonusKraft} Elementarkraft</small>`, 'info', 3500);
+  }, 400 + i * 1200));
 }
 
 // ---------- Goldene Stunde (Kopfleiste) ----------
